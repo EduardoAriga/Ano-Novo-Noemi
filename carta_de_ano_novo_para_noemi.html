@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Feliz Ano Novo, Noemi ✨</title>
+    <!-- Fontes elegantes do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           CONFIGURAÇÕES GERAIS E VARIÁVEIS
+           ========================================= */
+        :root {
+            --bg-dark: #1a0b12;
+            --bg-wine: #3b1325;
+            --pink-light: #ffd1dc;
+            --pink-main: #ff6b9e;
+            --paper-color: #fff9fa;
+            --text-dark: #3a1f2b;
+            --gold: #f5d08a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: radial-gradient(circle at center, var(--bg-wine) 0%, var(--bg-dark) 100%);
+            color: var(--pink-light);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body.no-scroll {
+            overflow: hidden;
+            height: 100dvh;
+            touch-action: none;
+        }
+
+        /* Canvas dos brilhos rosa iniciais (só na abertura do envelope) */
+        #sparkle-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 55;
+        }
+
+        /* Fundo estrelado sutil para a tela inicial e carta */
+        .ambient-stars {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20% 30%, rgba(255, 192, 203, 0.35), transparent),
+                radial-gradient(1.5px 1.5px at 80% 15%, rgba(255, 255, 255, 0.35), transparent),
+                radial-gradient(2px 2px at 40% 80%, rgba(255, 107, 158, 0.3), transparent),
+                radial-gradient(1px 1px at 70% 65%, rgba(255, 255, 255, 0.25), transparent);
+            background-size: 260px 260px;
+            opacity: 0.7;
+            pointer-events: none;
+            z-index: 1;
+            animation: twinkle 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.35; }
+            100% { opacity: 0.85; }
+        }
+
+        /* =========================================
+           1. TELA INICIAL: ENVELOPE
+           ========================================= */
+        #envelope-screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            padding: 24px;
+            transition: opacity 0.9s ease, transform 0.9s ease;
+        }
+
+        #envelope-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.06);
+        }
+
+        .intro-subtitle {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.3rem;
+            color: var(--pink-light);
+            text-shadow: 0 0 15px rgba(255, 107, 158, 0.55);
+            margin-bottom: 42px;
+            text-align: center;
+            animation: fadeInDown 1.1s ease;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            perspective: 1000px;
+            filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.55));
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #f3c4d4;
+            border-radius: 6px 6px 12px 12px;
+        }
+
+        .letter-preview {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 8px;
+            height: 175px;
+            background: var(--paper-color);
+            border-radius: 8px;
+            z-index: 2;
+            transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .letter-preview span {
+            font-family: 'Dancing Script', cursive;
+            color: var(--pink-main);
+            font-size: 1.55rem;
+            font-weight: 700;
+        }
+
+        .letter-preview small {
+            font-size: 0.7rem;
+            color: #9e6b7e;
+            margin-top: 6px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            overflow: hidden;
+            border-radius: 6px 6px 12px 12px;
+        }
+
+        .envelope-front::before,
+        .envelope-front::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .envelope-front::before {
+            left: 0;
+            border-left: 150px solid #fae0e8;
+            border-top: 100px solid transparent;
+            border-bottom: 100px solid transparent;
+        }
+
+        .envelope-front::after {
+            right: 0;
+            border-right: 150px solid #f7d3df;
+            border-top: 100px solid transparent;
+            border-bottom: 100px solid transparent;
+        }
+
+        .envelope-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 112px solid #fcebf0;
+            z-index: 4;
+            border-radius: 0 0 12px 12px;
+            pointer-events: none;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 112px solid #f9cbd9;
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5;
+            filter: drop-shadow(0 3px 4px rgba(0,0,0,0.08));
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 86px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(145deg, #ff5e95, #c92a63);
+            border-radius: 50%;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(201, 42, 99, 0.5), inset 0 2px 4px rgba(255,255,255,0.4);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.open .wax-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.4);
+        }
+
+        .envelope-wrapper.open .letter-preview {
+            transform: translateY(-135px);
+        }
+
+        .open-btn {
+            margin-top: 48px;
+            padding: 15px 48px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #ff85b3 0%, #e03a77 100%);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(224, 58, 119, 0.5), 0 0 20px rgba(255, 133, 179, 0.4);
+            transition: transform 0.2s ease, opacity 0.3s ease;
+            animation: pulseGlow 2.2s infinite;
+            z-index: 7;
+        }
+
+        .open-btn:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 10px 28px rgba(224, 58, 119, 0.5), 0 0 12px rgba(255, 133, 179, 0.3); }
+            50% { box-shadow: 0 10px 34px rgba(224, 58, 119, 0.75), 0 0 28px rgba(255, 133, 179, 0.75); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================
+           2. TELA DA CARTA (DIGITAÇÃO + ROLAGEM)
+           ========================================= */
+        #letter-screen {
+            display: none;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            min-height: 100dvh;
+            padding: 24px 16px 80px;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #letter-screen.visible {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .paper-sheet {
+            width: 100%;
+            max-width: 520px;
+            background: var(--paper-color);
+            background-image: linear-gradient(rgba(255, 192, 203, 0.12) 1px, transparent 1px);
+            background-size: 100% 34px;
+            color: var(--text-dark);
+            border-radius: 16px;
+            padding: 36px 24px 44px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 182, 193, 0.3);
+            position: relative;
+        }
+
+        .letter-header {
+            text-align: center;
+            margin-bottom: 24px;
+            border-bottom: 1px dashed rgba(224, 58, 119, 0.28);
+            padding-bottom: 18px;
+        }
+
+        .letter-date {
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #b05c7b;
+            margin-bottom: 8px;
+        }
+
+        .letter-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.6rem;
+            color: #c92a63;
+            line-height: 1.15;
+        }
+
+        .typed-content {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.05rem;
+            line-height: 1.85;
+            font-weight: 400;
+            color: #3d1e2b;
+            white-space: pre-wrap;
+            min-height: 280px;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background-color: #c92a63;
+            margin-left: 2px;
+            vertical-align: middle;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .letter-signature {
+            margin-top: 28px;
+            text-align: right;
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.1rem;
+            color: #c92a63;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .letter-signature.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .skip-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 209, 220, 0.35);
+            color: var(--pink-light);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.4s ease;
+        }
+
+        .skip-btn.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .scroll-hint {
+            margin-top: 28px;
+            text-align: center;
+            color: var(--pink-light);
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .scroll-hint.visible {
+            opacity: 1;
+            animation: bounceSlow 2s infinite;
+        }
+
+        @keyframes bounceSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(7px); }
+        }
+
+        #scroll-trigger {
+            width: 100%;
+            height: 70px;
+            margin-top: 20px;
+        }
+
+        /* =========================================
+           3. CENA FINAL (2026 -> 10 FOTOS -> COLAGEM + 2027)
+           ========================================= */
+        #finale-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #140b18 0%, #060409 100%);
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.1s ease;
+            overflow: hidden;
+        }
+
+        #finale-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Canvas dedicado APENAS aos fogos de artifício no fundo */
+        #fireworks-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Colagem agrupada das 10 fotos no fundo */
+        #collage-bg {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 5px;
+            padding: 8px;
+            z-index: 2;
+            opacity: 0;
+            transform: scale(1.22);
+            filter: brightness(0.32) saturate(0.85) blur(1.5px);
+            transition: opacity 1.6s ease, transform 2s cubic-bezier(0.22, 1, 0.36, 1), filter 1.6s ease;
+        }
+
+        @media (min-width: 640px) {
+            #collage-bg {
+                grid-template-columns: repeat(5, 1fr);
+                grid-template-rows: repeat(2, 1fr);
+            }
+        }
+
+        #collage-bg.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .collage-tile {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            opacity: 0;
+            transform: scale(0.75);
+            transition: opacity 1s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #collage-bg.visible .collage-tile {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Vinheta escura sutil sobre a colagem para destacar o texto */
+        .finale-vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(10, 6, 14, 0.25) 0%, rgba(5, 3, 8, 0.78) 100%);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Número 2026 */
+        #year-2026 {
+            position: absolute;
+            z-index: 4;
+            font-size: clamp(4.8rem, 22vw, 7rem);
+            font-weight: 700;
+            letter-spacing: 6px;
+            color: #fff2f6;
+            text-shadow: 0 0 28px rgba(245, 208, 138, 0.55);
+            opacity: 0;
+            transform: scale(0.78);
+            transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        #year-2026.show-center {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #year-2026.watermark {
+            opacity: 0.14;
+            transform: scale(1.6);
+            filter: blur(2px);
+        }
+
+        #year-2026.hide {
+            opacity: 0;
+            transform: scale(2.1);
+        }
+
+        /* Palco das 10 fotos limpas (sem legendas) */
+        #photo-stage {
+            position: relative;
+            z-index: 5;
+            width: 82vw;
+            max-width: 340px;
+            aspect-ratio: 3 / 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .photo-card {
+            position: absolute;
+            inset: 0;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.14);
+            opacity: 0;
+            transform: scale(0.84) translateY(28px) rotate(var(--rot, 0deg));
+            transition: opacity 0.8s ease, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+            background: #1f111a;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-card.active {
+            opacity: 1;
+            transform: scale(1) translateY(0) rotate(var(--rot, 0deg));
+        }
+
+        .photo-card.exit {
+            opacity: 0;
+            transform: scale(1.06) translateY(-20px) rotate(var(--rot, 0deg));
+        }
+
+        /* Contador discreto (ex: 1 / 10) */
+        #photo-counter {
+            position: absolute;
+            bottom: 28px;
+            z-index: 6;
+            font-size: 0.78rem;
+            letter-spacing: 2px;
+            color: rgba(255, 240, 245, 0.7);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #photo-counter.visible {
+            opacity: 1;
+        }
+
+        /* Cena Final 2027 */
+        #scene-2027 {
+            position: absolute;
+            z-index: 7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 28px;
+            opacity: 0;
+            transform: scale(0.88);
+            transition: opacity 1.5s ease, transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        #scene-2027.visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .year-2027-text {
+            font-size: clamp(4.8rem, 23vw, 7.5rem);
+            font-weight: 700;
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, #fffdf7 0%, #f7e3b5 48%, #f2b7c9 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 6px 26px rgba(245, 208, 138, 0.45));
+            line-height: 1.05;
+            margin-bottom: 18px;
+        }
+
+        .final-message {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.1rem, 8.8vw, 3rem);
+            color: #ffffff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+            line-height: 1.25;
+            max-width: 340px;
+        }
+
+        .final-sub {
+            margin-top: 12px;
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(1.5rem, 6vw, 1.9rem);
+            color: var(--gold);
+            text-shadow: 0 3px 16px rgba(0, 0, 0, 0.8);
+            letter-spacing: 0.5px;
+        }
+
+        /* Botão para reler a carta */
+        .replay-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 60;
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .replay-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="no-scroll">
+
+    <!-- Fundo estrelado sutil -->
+    <div class="ambient-stars"></div>
+
+    <!-- Canvas dos brilhos rosa iniciais (usado apenas na abertura do envelope) -->
+    <canvas id="sparkle-canvas"></canvas>
+
+    <!-- =========================================
+         1. TELA INICIAL: ENVELOPE
+         ========================================= -->
+    <section id="envelope-screen">
+        <div class="intro-subtitle">Para a minha amada Noemi</div>
+
+        <div class="envelope-wrapper" id="envelope-wrapper">
+            <div class="envelope">
+                <div class="letter-preview">
+                    <span>Feliz Ano Novo</span>
+                    <small>Com todo o meu amor</small>
+                </div>
+                <div class="envelope-front"></div>
+                <div class="envelope-bottom"></div>
+                <div class="envelope-flap"></div>
+                <div class="wax-seal">❤</div>
+            </div>
+        </div>
+
+        <button class="open-btn" id="open-btn">Abra</button>
+    </section>
+
+    <!-- =========================================
+         2. TELA DA CARTA
+         ========================================= -->
+    <main id="letter-screen">
+        <article class="paper-sheet">
+            <header class="letter-header">
+                <div class="letter-date">31 de Dezembro • Virada para 2027</div>
+                <h1 class="letter-title">Para minha princesa</h1>
+            </header>
+
+            <div class="typed-content" id="typed-content"></div><span class="typing-cursor" id="typing-cursor"></span>
+
+            <div class="letter-signature" id="letter-signature">
+                Para sempre seu,<br>com todo o meu amor ♥
+            </div>
+        </article>
+
+        <div class="scroll-hint" id="scroll-hint">
+            <span>Role devagar até o final para uma surpresa ✨</span>
+            <span style="font-size: 1.3rem;">↓</span>
+        </div>
+
+        <div id="scroll-trigger"></div>
+    </main>
+
+    <button class="skip-btn hidden" id="skip-btn">Pular animação »</button>
+
+    <!-- =========================================
+         3. CENA FINAL: 2026 -> 10 FOTOS -> COLAGEM + 2027
+         ========================================= -->
+    <section id="finale-overlay">
+        <canvas id="fireworks-canvas"></canvas>
+        <div id="collage-bg"></div>
+        <div class="finale-vignette"></div>
+
+        <div id="year-2026">2026</div>
+
+        <div id="photo-stage"></div>
+        <div id="photo-counter">1 / 10</div>
+
+        <div id="scene-2027">
+            <div class="year-2027-text">2027</div>
+            <div class="final-message">Eu te amo mais que ano passado</div>
+            <div class="final-sub">Obrigado por esse ano incrível</div>
+        </div>
+    </section>
+
+    <button class="replay-btn" id="replay-btn">↺ Reler a carta</button>
+
+    <script>
+        /* =========================================================
+           ✏️ ÁREA FÁCIL DE EDITAR: TEXTO DA CARTA E AS 10 FOTOS
+           ========================================================= */
+
+        const textoCarta = `Ehhh amor, e assim mais um ano se finaliza e um novo ano se inicia, esse ano foi cheio de aventuras, e eu sou muito grato por ter passado quase ele todo juntinho de você, vivendo altos e baixos e muitas aventuras, saiba que eu não mudaria nada do que aconteceu nesse ano, acho que ele foi incrível e muito importante para nós dois, obrigado por tudo e principalmente por estar comigo em todos momentos, saiba que você faz a diferença na minha vida todos os dias, e não mais ninguém desse mundo todo que eu desejaria passar esse ano, a não ser com você mesmo
+
+E eu espero que nesse novo ano que se inicia, nosso amor só cresça e que Deus nos abençoe com novos ciclos e aventuras, espero continuar quebrando barreiras e sendo um bom namorado para ti, espero que nesse novo ciclo também, mesmo com a distância a gente consiga vencer e ficar juntos, porque eu ainda desejo e sonho me casar com você e ter uma linda família, então não me largue e me aguente ksksksk
+
+Você é a melhor e eu te amooo só por você existir, que esse ano de 2027 seja incrível e muito abençoado por Deus a nós, eu te amooooo e to morrendo de saudade, beijinhossss e obrigado por 2026 e vamos juntos a para 2027 juntos`;
+
+        // As 10 fotos na ordem exata (salve-as na mesma pasta deste arquivo HTML como foto1.jpg ... foto10.jpg)
+        const fotos = [
+            "foto 1.jpg",
+            "foto 2.jpg",
+            "foto 3.jpg",
+            "foto 4.jpg",
+            "foto 5.jpg",
+            "foto 6.jpg",
+            "foto 7.jpg",
+            "foto 8.jpg",
+            "foto 9.jpg",
+            "foto 10.jpg"
+        ];
+
+        /* =========================================================
+           1. BRILHOS ROSA (APENAS NA ABERTURA DO ENVELOPE)
+           ========================================================= */
+        const sparkleCanvas = document.getElementById('sparkle-canvas');
+        const sCtx = sparkleCanvas.getContext('2d');
+        let sparkles = [];
+
+        function resizeCanvases() {
+            sparkleCanvas.width = window.innerWidth;
+            sparkleCanvas.height = window.innerHeight;
+            fireworksCanvas.width = window.innerWidth;
+            fireworksCanvas.height = window.innerHeight;
+        }
+
+        function createPinkSparkles(x, y, count = 75) {
+            const colors = ['#ff6b9e', '#ffb3cc', '#ff3d81', '#ffe6ef'];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6.5 + 1.8;
+                sparkles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 4.2,
+                    size: Math.random() * 4.2 + 1.5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1,
+                    decay: Math.random() * 0.016 + 0.01,
+                    gravity: 0.09
+                });
+            }
+        }
+
+        function animateSparkles() {
+            sCtx.clearRect(0, 0, sparkleCanvas.width, sparkleCanvas.height);
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                const p = sparkles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    sparkles.splice(i, 1);
+                    continue;
+                }
+
+                sCtx.save();
+                sCtx.globalAlpha = p.alpha;
+                sCtx.fillStyle = p.color;
+                sCtx.shadowColor = p.color;
+                sCtx.shadowBlur = 10;
+                sCtx.beginPath();
+                sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                sCtx.fill();
+                sCtx.restore();
+            }
+            requestAnimationFrame(animateSparkles);
+        }
+
+        /* =========================================================
+           2. FOGOS DE ARTIFÍCIO SUAVES (APENAS NO FINAL)
+           ========================================================= */
+        const fireworksCanvas = document.getElementById('fireworks-canvas');
+        const fCtx = fireworksCanvas.getContext('2d');
+        let fireworkParticles = [];
+        let fireworksTimer = null;
+        let fireworksRunning = false;
+
+        function launchFirework() {
+            const x = Math.random() * fireworksCanvas.width * 0.8 + fireworksCanvas.width * 0.1;
+            const y = Math.random() * fireworksCanvas.height * 0.48 + fireworksCanvas.height * 0.08;
+            const palettes = [
+                ['#fff6e5', '#f5d08a', '#e8b45c'],
+                ['#ffffff', '#ffd6e5', '#f2a6c2'],
+                ['#fff9f0', '#fce2a6', '#d9a441']
+            ];
+            const palette = palettes[Math.floor(Math.random() * palettes.length)];
+            const count = 46;
+
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+                const speed = Math.random() * 2.6 + 1.1;
+                fireworkParticles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    alpha: 0.95,
+                    decay: Math.random() * 0.01 + 0.008,
+                    size: Math.random() * 2.1 + 1
+                });
+            }
+        }
+
+        function animateFireworks() {
+            if (fireworksRunning) {
+                // Rastro suave sem apagar bruscamente
+                fCtx.fillStyle = 'rgba(8, 5, 12, 0.18)';
+                fCtx.fillRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+
+                for (let i = fireworkParticles.length - 1; i >= 0; i--) {
+                    const p = fireworkParticles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vx *= 0.985;
+                    p.vy = p.vy * 0.985 + 0.025; // gravidade leve
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        fireworkParticles.splice(i, 1);
+                        continue;
+                    }
+
+                    fCtx.save();
+                    fCtx.globalAlpha = p.alpha;
+                    fCtx.fillStyle = p.color;
+                    fCtx.shadowColor = p.color;
+                    fCtx.shadowBlur = 8;
+                    fCtx.beginPath();
+                    fCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    fCtx.fill();
+                    fCtx.restore();
+                }
+            } else {
+                fCtx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+            }
+            requestAnimationFrame(animateFireworks);
+        }
+
+        function startFireworks() {
+            fireworksRunning = true;
+            launchFirework();
+            if (fireworksTimer) clearInterval(fireworksTimer);
+            fireworksTimer = setInterval(launchFirework, 1450);
+        }
+
+        function stopFireworks() {
+            fireworksRunning = false;
+            fireworkParticles = [];
+            if (fireworksTimer) {
+                clearInterval(fireworksTimer);
+                fireworksTimer = null;
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+        animateSparkles();
+        animateFireworks();
+
+        /* =========================================================
+           3. FLUXO DA CARTA, ROLAGEM E SEQUÊNCIA FINAL
+           ========================================================= */
+        const envelopeScreen = document.getElementById('envelope-screen');
+        const envelopeWrapper = document.getElementById('envelope-wrapper');
+        const openBtn = document.getElementById('open-btn');
+        const letterScreen = document.getElementById('letter-screen');
+        const typedContent = document.getElementById('typed-content');
+        const typingCursor = document.getElementById('typing-cursor');
+        const letterSignature = document.getElementById('letter-signature');
+        const skipBtn = document.getElementById('skip-btn');
+        const scrollHint = document.getElementById('scroll-hint');
+        const scrollTrigger = document.getElementById('scroll-trigger');
+
+        const finaleOverlay = document.getElementById('finale-overlay');
+        const year2026 = document.getElementById('year-2026');
+        const photoStage = document.getElementById('photo-stage');
+        const photoCounter = document.getElementById('photo-counter');
+        const collageBg = document.getElementById('collage-bg');
+        const scene2027 = document.getElementById('scene-2027');
+        const replayBtn = document.getElementById('replay-btn');
+
+        let typingTimer = null;
+        let typingIndex = 0;
+        let typingFinished = false;
+        let finaleStarted = false;
+        let sequenceTimers = [];
+
+        // Clique em "Abra"
+        openBtn.addEventListener('click', () => {
+            openBtn.disabled = true;
+            openBtn.style.opacity = '0';
+            openBtn.style.pointerEvents = 'none';
+
+            envelopeWrapper.classList.add('open');
+
+            const rect = envelopeWrapper.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+
+            setTimeout(() => createPinkSparkles(originX, originY, 85), 320);
+            setTimeout(() => createPinkSparkles(originX, originY - 35, 55), 600);
+
+            setTimeout(() => {
+                envelopeScreen.classList.add('hidden');
+                letterScreen.classList.add('visible');
+                skipBtn.classList.remove('hidden');
+                startTypewriter();
+            }, 1400);
+        });
+
+        // Efeito máquina de escrever
+        function startTypewriter() {
+            typedContent.textContent = '';
+            typingIndex = 0;
+            typingFinished = false;
+            typingCursor.style.display = 'inline-block';
+            letterSignature.classList.remove('visible');
+            scrollHint.classList.remove('visible');
+
+            // Permite rolar com calma mesmo durante a digitação
+            document.body.classList.remove('no-scroll');
+
+            function typeNextChar() {
+                if (typingIndex < textoCarta.length) {
+                    const char = textoCarta.charAt(typingIndex);
+                    typedContent.textContent += char;
+                    typingIndex++;
+
+                    let delay = 32;
+                    if (char === '.' || char === '!' || char === '?') delay = 210;
+                    else if (char === ',') delay = 100;
+                    else if (char === '\n') delay = 170;
+
+                    typingTimer = setTimeout(typeNextChar, delay);
+                } else {
+                    finishTypewriter();
+                }
+            }
+            typeNextChar();
+        }
+
+        function finishTypewriter() {
+            if (typingTimer) clearTimeout(typingTimer);
+            typingFinished = true;
+            typedContent.textContent = textoCarta;
+            typingCursor.style.display = 'none';
+            skipBtn.classList.add('hidden');
+            letterSignature.classList.add('visible');
+            scrollHint.classList.add('visible');
+            setupScrollObserver();
+        }
+
+        skipBtn.addEventListener('click', finishTypewriter);
+
+        // Gatilho no final da carta
+        let observer = null;
+        function setupScrollObserver() {
+            if (observer) observer.disconnect();
+            observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && typingFinished && !finaleStarted) {
+                        startFinaleSequence();
+                    }
+                });
+            }, { threshold: 0.65 });
+            observer.observe(scrollTrigger);
+        }
+
+        // Cria as 10 fotos limpas (sem legendas) + a colagem de fundo
+        function buildPhotosDOM() {
+            photoStage.innerHTML = '';
+            collageBg.innerHTML = '';
+
+            fotos.forEach((nomeArquivo, idx) => {
+                const fallbackUrl = `https://placehold.co/600x800/24101b/ffd1dc?text=Foto+${idx + 1}`;
+                const rotacoes = ['-2deg', '1.8deg', '-1.2deg', '2.2deg', '-1.8deg', '1.5deg', '-2.2deg', '1.2deg', '-1.5deg', '1deg'];
+
+                // Card da sequência (apenas a foto)
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                card.style.setProperty('--rot', rotacoes[idx % rotacoes.length]);
+
+                const img = document.createElement('img');
+                img.src = nomeArquivo;
+                img.alt = `Foto ${idx + 1}`;
+                img.loading = 'eager';
+                img.onerror = function() {
+                    this.onerror = null;
+                    this.src = fallbackUrl;
+                };
+                card.appendChild(img);
+                photoStage.appendChild(card);
+
+                // Azulejo da colagem agrupada no fundo
+                const tile = document.createElement('img');
+                tile.className = 'collage-tile';
+                tile.src = nomeArquivo;
+                tile.alt = `Memória ${idx + 1}`;
+                tile.style.transitionDelay = `${idx * 60}ms`;
+                tile.onerror = function() {
+                    this.onerror = null;
+                    this.src = fallbackUrl;
+                };
+                collageBg.appendChild(tile);
+            });
+        }
+
+        // Sequência: 2026 -> 10 Fotos -> Agrupamento em Colagem + 2027
+        function startFinaleSequence() {
+            finaleStarted = true;
+            document.body.classList.add('no-scroll');
+            buildPhotosDOM();
+
+            // Reseta estados
+            year2026.className = '';
+            collageBg.classList.remove('visible');
+            scene2027.classList.remove('visible');
+            photoCounter.classList.remove('visible');
+            replayBtn.classList.remove('visible');
+
+            finaleOverlay.classList.add('active');
+            startFireworks();
+
+            // Passo 1: Mostra 2026 em destaque
+            sequenceTimers.push(setTimeout(() => {
+                year2026.classList.add('show-center');
+            }, 350));
+
+            // Passo 2: 2026 vai para o fundo e inicia sequência das 10 fotos
+            sequenceTimers.push(setTimeout(() => {
+                year2026.classList.remove('show-center');
+                year2026.classList.add('watermark');
+                photoCounter.classList.add('visible');
+
+                const cards = photoStage.querySelectorAll('.photo-card');
+                const tempoPorFoto = 2200; // 2.2 segundos por foto
+
+                cards.forEach((card, i) => {
+                    sequenceTimers.push(setTimeout(() => {
+                        photoCounter.textContent = `${i + 1} / ${cards.length}`;
+                        card.classList.add('active');
+                    }, i * tempoPorFoto));
+
+                    sequenceTimers.push(setTimeout(() => {
+                        card.classList.remove('active');
+                        card.classList.add('exit');
+                    }, (i + 1) * tempoPorFoto - 400));
+                });
+
+                // Passo 3: Agrupa as 10 fotos no fundo e exibe 2027 + frases finais
+                const fimDasFotos = cards.length * tempoPorFoto;
+                sequenceTimers.push(setTimeout(() => {
+                    photoCounter.classList.remove('visible');
+                    year2026.classList.remove('watermark');
+                    year2026.classList.add('hide');
+
+                    collageBg.classList.add('visible');
+                    scene2027.classList.add('visible');
+                    replayBtn.classList.add('visible');
+                }, fimDasFotos + 150));
+
+            }, 2000));
+        }
+
+        // Botão para reler a carta
+        replayBtn.addEventListener('click', () => {
+            sequenceTimers.forEach(t => clearTimeout(t));
+            sequenceTimers = [];
+            stopFireworks();
+
+            finaleOverlay.classList.remove('active');
+            replayBtn.classList.remove('visible');
+            finaleStarted = false;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.body.classList.remove('no-scroll');
+        });
+    </script>
+</body>
+</html>
